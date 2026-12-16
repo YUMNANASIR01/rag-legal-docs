@@ -14,8 +14,8 @@ from config import QDRANT_URL, COLLECTION_NAME, EMBED_DIM
 
 logger = logging.getLogger(__name__)
 
-# Qdrant Database connection client
-client = QdrantClient(url=QDRANT_URL, timeout=30, check_compatibility=False)
+# Qdrant Database local embedded mode (no external Qdrant server needed)
+client = QdrantClient(path="./qdrant_data")
 
 
 def ensure_collection(collection_name: str = COLLECTION_NAME):
