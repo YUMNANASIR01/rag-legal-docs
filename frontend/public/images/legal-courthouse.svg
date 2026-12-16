@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760" role="img" aria-label="Universal classical Palace of Justice with stately marble columns">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FFF2D6"/>
+  <stop offset="55%" stop-color="#FAD889"/>
+  <stop offset="100%" stop-color="#B87A14"/>
+</linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#1B2456"/>
+  <stop offset="55%" stop-color="#4F5AE6"/>
+  <stop offset="85%" stop-color="#93C5FD"/>
+  <stop offset="100%" stop-color="#EFF6FF"/>
+</linearGradient>
+</defs>
+
+<!-- Sky background -->
+<path d="M0.0,760.0 V319.2 C0.0,167.2 162.0,68.4 300.0,0.0 C438.0,68.4 600.0,167.2 600.0,319.2 V760.0 Z" fill="url(#sky)"/>
+<g fill="#fff" opacity=".35">
+  <ellipse cx="120" cy="210" rx="80" ry="12"/>
+  <ellipse cx="480" cy="270" rx="70" ry="10"/>
+</g>
+
+<!-- Grand Neoclassical Pediment (Roof) -->
+<path d="M100,262 L300,160 L500,262 Z" fill="#F8FAFC" stroke="url(#gold)" stroke-width="3"/>
+<path d="M300,160 L500,262 H300 Z" fill="#E2E8F0" opacity=".7"/>
+
+<!-- Pediment Center Seal: Scales of Justice Medallion -->
+<circle cx="300" cy="226" r="22" fill="#1E293B" stroke="url(#gold)" stroke-width="2"/>
+<g fill="url(#gold)" stroke="url(#gold)">
+  <line x1="290" y1="222" x2="310" y2="222" stroke-width="1.5"/>
+  <line x1="300" y1="216" x2="300" y2="232" stroke-width="1.5"/>
+  <polygon points="288,228 292,228 290,223" stroke-width="0.8"/>
+  <polygon points="308,228 312,228 310,223" stroke-width="0.8"/>
+</g>
+
+<!-- Entablature / Frieze -->
+<rect x="94" y="262" width="412" height="28" fill="#F8FAFC"/>
+<rect x="94" y="290" width="412" height="6" fill="url(#gold)"/>
+<rect x="110" y="296" width="380" height="68" fill="#F1F5F9"/>
+
+<!-- Classical Architrave Inscription -->
+<g fill="#B87A14" opacity=".85">
+  <rect x="250" y="318" width="100" height="4" rx="1"/>
+  <rect x="220" y="332" width="160" height="3" rx="1"/>
+  <rect x="270" y="344" width="60" height="3" rx="1"/>
+</g>
+
+<!-- Six Classical Columns -->
+<g>
+  <!-- Column 1 -->
+  <rect x="124" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="141" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="118" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="118" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+<g>
+  <!-- Column 2 -->
+  <rect x="188" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="205" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="182" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="182" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+<g>
+  <!-- Column 3 -->
+  <rect x="252" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="269" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="246" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="246" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+<g>
+  <!-- Column 4 -->
+  <rect x="314" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="331" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="308" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="308" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+<g>
+  <!-- Column 5 -->
+  <rect x="378" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="395" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="372" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="372" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+<g>
+  <!-- Column 6 -->
+  <rect x="442" y="364" width="34" height="236" fill="#FFFFFF"/>
+  <rect x="459" y="364" width="17" height="236" fill="#E2E8F0" opacity=".8"/>
+  <rect x="436" y="354" width="46" height="14" rx="2" fill="#FFFFFF" stroke="url(#gold)" stroke-width="1"/>
+  <rect x="436" y="596" width="46" height="12" rx="2" fill="#FFFFFF"/>
+</g>
+
+<!-- Inner Chamber Shadow & Grand Bronze Doorway -->
+<rect x="110" y="368" width="380" height="232" fill="#0F172A" opacity=".10"/>
+<path d="M276,600 V490 C276,470 324,470 324,490 V600 Z" fill="#1E293B"/>
+
+<!-- Grand Marble Steps -->
+<rect x="90" y="608" width="420" height="16" fill="#F1F5F9"/>
+<rect x="74" y="624" width="452" height="16" fill="#E2E8F0"/>
+<rect x="58" y="640" width="484" height="16" fill="#CBD5E1"/>
+<rect x="42" y="656" width="516" height="16" fill="#94A3B8"/>
+
+<!-- Foundation and plaza ground -->
+<rect x="0" y="672" width="600" height="88" fill="#334155"/>
+<rect x="0" y="710" width="600" height="50" fill="#1E293B"/>
+
+<!-- Decorative Gold & Sapphire Borders -->
+<path d="M8.0,760.0 V323.8 C8.0,173.4 165.7,75.7 300.0,8.0 C434.3,75.7 592.0,173.4 592.0,323.8 V760.0 Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<path d="M20.0,760.0 V330.8 C20.0,182.8 171.2,86.6 300.0,20.0 C428.8,86.6 580.0,182.8 580.0,330.8 V760.0 Z" fill="none" stroke="#60A5FA" stroke-opacity=".4" stroke-width="1"/>
+</svg>
+

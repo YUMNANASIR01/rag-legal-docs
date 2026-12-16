@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760" role="img" aria-label="Universal golden scales of justice and classical pillar of law">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FFF2D6"/>
+  <stop offset="35%" stop-color="#FAD889"/>
+  <stop offset="70%" stop-color="#DFA026"/>
+  <stop offset="100%" stop-color="#9A6F1E"/>
+</linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#232766"/>
+  <stop offset="50%" stop-color="#141740"/>
+  <stop offset="100%" stop-color="#090B1E"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".38" r=".5">
+  <stop offset="0%" stop-color="#818CF8" stop-opacity=".35"/>
+  <stop offset="50%" stop-color="#6366F1" stop-opacity=".12"/>
+  <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+</radialGradient>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+  <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#818CF8" stroke-width="0.75" stroke-opacity="0.12"/>
+  <circle cx="0" cy="0" r="1.5" fill="#FAD889" fill-opacity="0.25"/>
+</pattern>
+</defs>
+
+<!-- Background -->
+<path d="M0.0,760.0 V319.2 C0.0,167.2 162.0,68.4 300.0,0.0 C438.0,68.4 600.0,167.2 600.0,319.2 V760.0 Z" fill="url(#sky)"/>
+<path d="M0.0,760.0 V319.2 C0.0,167.2 162.0,68.4 300.0,0.0 C438.0,68.4 600.0,167.2 600.0,319.2 V760.0 Z" fill="url(#grid)"/>
+<path d="M0.0,760.0 V319.2 C0.0,167.2 162.0,68.4 300.0,0.0 C438.0,68.4 600.0,167.2 600.0,319.2 V760.0 Z" fill="url(#glow)"/>
+
+<!-- Central Finial Emblem -->
+<circle cx="300" cy="110" r="28" fill="url(#gold)" opacity="0.9"/>
+<circle cx="300" cy="110" r="22" fill="#141740"/>
+<path d="M300,96 L304,106 L314,106 L306,112 L309,122 L300,116 L291,122 L294,112 L286,106 L296,106 Z" fill="url(#gold)"/>
+
+<!-- Central Pillar / Sword of Justice -->
+<circle cx="300" cy="168" r="12" fill="url(#gold)"/>
+<path d="M291,178 L309,178 L314,510 L286,510 Z" fill="url(#gold)"/>
+<line x1="300" y1="180" x2="300" y2="505" stroke="#FFF2D6" stroke-width="2" stroke-opacity="0.6"/>
+
+<!-- Balance Crossbeam -->
+<path d="M140,214 Q300,186 460,214 L460,225 Q300,201 140,225 Z" fill="url(#gold)"/>
+<circle cx="140" cy="220" r="8" fill="url(#gold)"/>
+<circle cx="460" cy="220" r="8" fill="url(#gold)"/>
+
+<!-- Left Pan -->
+<line x1="140" y1="225" x2="92" y2="330" stroke="#FAD889" stroke-width="1.8" stroke-dasharray="4 3"/>
+<line x1="140" y1="225" x2="188" y2="330" stroke="#FAD889" stroke-width="1.8" stroke-dasharray="4 3"/>
+<path d="M82,330 H198 C192,380 88,380 82,330 Z" fill="url(#gold)"/>
+<rect x="78" y="326" width="124" height="6" rx="3" fill="url(#gold)"/>
+
+<!-- Right Pan -->
+<line x1="460" y1="225" x2="412" y2="330" stroke="#FAD889" stroke-width="1.8" stroke-dasharray="4 3"/>
+<line x1="460" y1="225" x2="508" y2="330" stroke="#FAD889" stroke-width="1.8" stroke-dasharray="4 3"/>
+<path d="M402,330 H518 C512,380 408,380 402,330 Z" fill="url(#gold)"/>
+<rect x="398" y="326" width="124" height="6" rx="3" fill="url(#gold)"/>
+
+<!-- Classical Tiered Base of Law -->
+<rect x="230" y="510" width="140" height="16" rx="3" fill="url(#gold)"/>
+<rect x="200" y="526" width="200" height="18" rx="3" fill="url(#gold)"/>
+<rect x="170" y="544" width="260" height="22" rx="3" fill="url(#gold)"/>
+
+<!-- Grand Colonnade Foundation Silhouette -->
+<g opacity="0.92">
+  <rect x="60" y="630" width="480" height="14" fill="#0D102D"/>
+  <rect x="80" y="644" width="440" height="116" fill="#0A0C24"/>
+  <!-- Columns -->
+  <rect x="100" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="160" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="220" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="288" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="356" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="416" y="580" width="24" height="50" fill="#141740"/>
+  <rect x="476" y="580" width="24" height="50" fill="#141740"/>
+</g>
+<rect x="0" y="700" width="600" height="60" fill="#070817"/>
+
+<!-- Elegant Arch Borders -->
+<path d="M8.0,760.0 V323.8 C8.0,173.4 165.7,75.7 300.0,8.0 C434.3,75.7 592.0,173.4 592.0,323.8 V760.0 Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<path d="M20.0,760.0 V330.8 C20.0,182.8 171.2,86.6 300.0,20.0 C428.8,86.6 580.0,182.8 580.0,330.8 V760.0 Z" fill="none" stroke="#FAD889" stroke-opacity=".4" stroke-width="1"/>
+</svg>
+

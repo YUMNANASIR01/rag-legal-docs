@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 500" width="520" height="500">
+  <defs>
+    <linearGradient id="sample-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F8FAFC"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Page Sheet -->
+  <rect x="15" y="15" width="490" height="470" rx="12" fill="url(#sample-bg)" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+
+  <!-- Document Header -->
+  <rect x="45" y="45" width="220" height="14" rx="4" fill="#0F172A"/>
+  <rect x="45" y="66" width="140" height="9" rx="3" fill="#64748B"/>
+  <line x1="45" y1="88" x2="475" y2="88" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Introductory Clauses -->
+  <rect x="45" y="104" width="410" height="8" rx="3" fill="#94A3B8"/>
+  <rect x="45" y="120" width="370" height="8" rx="3" fill="#CBD5E1"/>
+  <rect x="45" y="136" width="390" height="8" rx="3" fill="#CBD5E1"/>
+
+  <!-- Section 14: Limitation of Liability (Highlighted Box) -->
+  <rect x="35" y="162" width="450" height="190" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.75"/>
+
+  <!-- Section Badge & Title -->
+  <rect x="52" y="180" width="26" height="20" rx="4" fill="#4F46E5"/>
+  <text x="65" y="195" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">S1</text>
+  <text x="88" y="195" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1E1B4B">SECTION 14. LIMITATION OF LIABILITY</text>
+
+  <!-- Clause 14.1 -->
+  <text x="52" y="222" font-family="sans-serif" font-size="11" font-weight="600" fill="#4338CA">14.1 Waiver of Consequential Damages.</text>
+  <rect x="52" y="232" width="415" height="7" rx="3" fill="#64748B"/>
+  <rect x="52" y="246" width="380" height="7" rx="3" fill="#94A3B8"/>
+
+  <!-- Clause 14.2 (Grounded Citation Target) -->
+  <rect x="48" y="266" width="424" height="74" rx="6" fill="#FDF4DC" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="60" y="284" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#92400E">14.2 Aggregate Liability Cap.</text>
+  <text x="60" y="302" font-family="serif" font-size="11.5" fill="#1E293B">"Except for breach of confidentiality obligations or willful misconduct, neither party's</text>
+  <text x="60" y="318" font-family="serif" font-size="11.5" fill="#1E293B">aggregate liability shall exceed the total fees paid hereunder in the preceding 12 months."</text>
+  <text x="60" y="333" font-family="sans-serif" font-size="10" font-weight="600" fill="#B45309">Verified Source Excerpt · Master Services Agreement · Page 18, Clause 14.2</text>
+
+  <!-- Subsequent document lines -->
+  <rect x="45" y="372" width="420" height="8" rx="3" fill="#94A3B8"/>
+  <rect x="45" y="388" width="360" height="8" rx="3" fill="#CBD5E1"/>
+  <rect x="45" y="404" width="390" height="8" rx="3" fill="#CBD5E1"/>
+
+  <!-- Footer page stamp -->
+  <line x1="45" y1="430" x2="475" y2="430" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="45" y="450" font-family="sans-serif" font-size="10" fill="#94A3B8">CONFIDENTIAL &amp; PROPRIETARY · COMMERCIAL AGREEMENT</text>
+  <text x="475" y="450" font-family="sans-serif" font-size="10" fill="#94A3B8" text-anchor="end">Page 18 of 32</text>
+</svg>
+

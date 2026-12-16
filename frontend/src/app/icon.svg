@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="icon-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#252B6A" />
+      <stop offset="100%" stop-color="#111438" />
+    </linearGradient>
+    <linearGradient id="icon-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF2D6" />
+      <stop offset="40%" stop-color="#FAD889" />
+      <stop offset="100%" stop-color="#DFA026" />
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#icon-bg)" />
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="url(#icon-gold)" stroke-width="1.2" stroke-opacity="0.4" />
+
+  <g fill="url(#icon-gold)" stroke="url(#icon-gold)">
+    <circle cx="32" cy="15" r="2.8" stroke="none" />
+    <rect x="31" y="16" width="2" height="31" rx="1" stroke="none" />
+    <path d="M15 22 Q32 18 49 22" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+    <line x1="17" y1="23" x2="11" y2="34" strokeWidth="1" strokeOpacity="0.85" />
+    <line x1="17" y1="23" x2="23" y2="34" strokeWidth="1" strokeOpacity="0.85" />
+    <path d="M10 34 Q17 40 24 34 Z" strokeWidth="1" strokeLinejoin="round" />
+    <line x1="47" y1="23" x2="41" y2="34" strokeWidth="1" strokeOpacity="0.85" />
+    <line x1="47" y1="23" x2="53" y2="34" strokeWidth="1" strokeOpacity="0.85" />
+    <path d="M40 34 Q47 40 54 34 Z" strokeWidth="1" strokeLinejoin="round" />
+    <rect x="24" y="47" width="16" height="3" rx="1" stroke="none" />
+    <rect x="20" y="50" width="24" height="3.5" rx="1.2" stroke="none" />
+  </g>
+</svg>

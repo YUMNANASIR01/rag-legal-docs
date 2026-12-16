@@ -1,0 +1,19 @@
+# pyproject.toml
+[project]
+name = "pakistan-legal-assistant"
+version = "0.1.0"
+description = "Pakistan Legal Assistant using Gemini and Qdrant RAG"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+    "google-genai",
+    "qdrant-client",
+    "pymupdf",
+    "pytesseract",
+    "pillow",
+    "python-dotenv",
+    "fastembed>=0.9.1",
+    "openai>=3.46.0",
+]

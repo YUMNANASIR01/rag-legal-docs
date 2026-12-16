@@ -1,0 +1,39 @@
+# backend\docker-compose.yml
+
+# Docker Compose ki services define karne ka section.
+services:
+
+  # Qdrant vector database service ka naam.
+  qdrant:
+
+    # Qdrant ki official Docker image aur specific version.
+    image: qdrant/qdrant:v1.13.6
+
+    # Docker container ka custom naam.
+    container_name: pakistan-legal-qdrant
+
+    # Host machine aur container ke darmiyan ports connect karna.
+    ports:
+      # Host ka 6333 port container ke 6333 port se connect hoga.
+      # Qdrant REST API aur dashboard ke liye.
+      - "6333:6333"
+
+      # Host ka 6334 port container ke 6334 port se connect hoga.
+      # Qdrant gRPC communication ke liye.
+      - "6334:6334"
+
+    # Qdrant ka data persistent volume mein save karna.
+    volumes:
+      # qdrant_storage volume ko container ke storage folder se connect karo.
+      - qdrant_storage:/qdrant/storage
+
+    # Container stop ya crash hone ke baad restart policy.
+    # Lekin manually stop kiye gaye container ko automatically restart nahi karega.
+    restart: unless-stopped
+
+
+# Docker volumes define karne ka section.
+volumes:
+
+  # Qdrant database ka permanent storage volume.
+  qdrant_storage:

@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8fafc;
+  background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.04) 0px, transparent 50%),
+                    radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.04) 0px, transparent 50%),
+                    url("/images/legal-pattern.svg");
+  background-attachment: fixed;
+  color: #0f172a;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #fad889;
+  color: #080a1f;
+}
+
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Elegant slim scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@layer components {
+  /* Classical legal arch used to frame illustrations */
+  .arch {
+    clip-path: url(#arch-clip);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-pak-700 via-pak-600 to-indigo-600 text-white shadow-file hover:shadow-glow hover:brightness-105 active:scale-[0.99];
+  }
+  .btn-gilt {
+    @apply btn bg-gradient-to-r from-brass-300 via-brass-400 to-amber-500 text-slate-950 shadow-file hover:brightness-105 active:scale-[0.99];
+  }
+  .btn-ghost {
+    @apply btn border border-slate-200 bg-white/80 text-pak-900 shadow-sm hover:border-pak-400 hover:bg-white;
+  }
+  .btn-ghost-dark {
+    @apply btn border border-white/20 bg-white/5 text-white backdrop-blur-sm hover:bg-white/15;
+  }
+  .btn-danger {
+    @apply btn bg-verdict text-white hover:bg-red-700;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[15px] text-ink shadow-sm transition-all duration-150 placeholder:text-muted/60 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-800;
+  }
+  .hint {
+    @apply mt-1.5 text-[13px] leading-snug text-muted;
+  }
+
+  /* Universal Legal Pleading sheet with golden margin */
+  .pleading {
+    @apply relative rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-file backdrop-blur-md;
+  }
+  .pleading::before {
+    content: "";
+    @apply absolute bottom-5 left-0 top-5 w-[3.5px] rounded-r-full bg-gradient-to-b from-brass-400 to-indigo-500;
+  }
+
+  .tab-card {
+    @apply relative rounded-2xl border border-slate-200/90 bg-white/95 shadow-file backdrop-blur-md transition-all duration-200 hover:border-indigo-200 hover:shadow-lg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
