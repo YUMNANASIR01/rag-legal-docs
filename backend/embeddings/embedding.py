@@ -30,10 +30,15 @@ logger = logging.getLogger(__name__)
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
 
+_byok_clients: dict[str, genai.Client] = {}
+
+
 def _get_client():
     active_key = get_active_gemini_key()
     if active_key and active_key != GEMINI_API_KEY:
-        return genai.Client(api_key=active_key)
+        if active_key not in _byok_clients:
+            _byok_clients[active_key] = genai.Client(api_key=active_key)
+        return _byok_clients[active_key]
     return client
 
 # Local model cache taake baar baar load na ho
