@@ -180,6 +180,9 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", batch_s
                 rich.print(f"\n[bold yellow]⚡ [NOTICE][/bold yellow] Local Model se baqi {remaining} chunks process ho rahe hain...")
 
 # Baqi bache tamam chunks local model Jo chunks Gemini se embed nahi huay, unko select karta hai.
+            import importlib.util
+            if importlib.util.find_spec("fastembed") is None:
+                raise e
             remaining_texts = texts[len(all_vectors):]
             # FastEmbed baqi chunks ko local machine par process karta hai.
             fallback_vectors = _embed_with_fastembed(remaining_texts)
