@@ -132,6 +132,11 @@ def ingest_document(
             "message": "No extractable text found in uploaded file.",
         }
 
+    from services.legal_llm import is_legal_content
+    sample_text = "\n".join(c["text"] for c in all_chunks[:3])
+    if not is_legal_content(sample_text):
+        raise ValueError("Only legal or law-related documents and images are allowed.")
+
     # ----------------------------------------------------
     # STEP 3: Embeddings generation
     # ----------------------------------------------------

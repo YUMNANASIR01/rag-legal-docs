@@ -43,6 +43,29 @@ Do not present yourself as a licensed lawyer or claim to replace professional le
 """
 
 
+def is_legal_content(text: str) -> bool:
+    """Check using Gemini whether extracted text belongs to a legal/law-related document."""
+    sample = (text or "").strip()[:1500]
+    if not sample:
+        return False
+    try:
+        response = client.models.generate_content(
+            model=ANSWER_MODEL,
+            contents=(
+                "Is the following text from a legal or law-related document "
+                "(e.g., statute, act, constitution, ordinance, contract, agreement, "
+                "court judgment, legal notice, or legal section/clause)? "
+                "Reply with only YES or NO.\n\n"
+                f"Text:\n{sample}"
+            ),
+        )
+        answer = (response.text or "").strip().upper()
+        return answer.startswith("YES")
+    except Exception as exc:
+        logger.warning(f"Legal content check failed, allowing by default: {exc}")
+        return True
+
+
 def generate_legal_answer(question: str, chunks: list[dict]) -> str:
     # """
     # User question aur retrieved legal chunks ko context mein combine karta hai,
