@@ -61,7 +61,7 @@ def embed_text(text: str, task_type: str = "RETRIEVAL_QUERY") -> list[float]:
         return []
 
     # Agar user ne fastembed set kiya ho
-    if EMBED_PROVIDER == "fastembed" or not client:
+    if EMBED_PROVIDER == "fastembed" or not _get_client():
         model = get_fastembed_model()
         vectors = list(model.embed([text])) #FastEmbed model load ya cached model retrieve karta hai.
         return list(map(float, vectors[0]))
@@ -132,7 +132,7 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", batch_s
         return []
 
     # Agar fastembed set hai, seedha local model chalao (No 429, No delay)
-    if EMBED_PROVIDER == "fastembed" or not client:
+    if EMBED_PROVIDER == "fastembed" or not _get_client():
         return _embed_with_fastembed(texts)
 
     # Agar Gemini provider hai
