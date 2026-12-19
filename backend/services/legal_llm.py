@@ -10,12 +10,19 @@ import logging
 import rich
 from rich.panel import Panel
 from google import genai
-from config import GEMINI_API_KEY, ANSWER_MODEL
+from config import GEMINI_API_KEY, ANSWER_MODEL, get_active_gemini_key
 
 logger = logging.getLogger(__name__)
 
-# Gemini AI Client
+# Default Gemini AI Client
 client = genai.Client(api_key=GEMINI_API_KEY)
+
+
+def _get_client():
+    active_key = get_active_gemini_key()
+    if active_key and active_key != GEMINI_API_KEY:
+        return genai.Client(api_key=active_key)
+    return client
 
 # Gemini AI ke liye Strict Rules (System Instructions)
 SYSTEM_INSTRUCTIONS = """
@@ -49,7 +56,7 @@ def is_legal_content(text: str) -> bool:
     if not sample:
         return False
     try:
-        response = client.models.generate_content(
+        response = _get_client().models.generate_content(
             model=ANSWER_MODEL,
             contents=(
                 "Is the following text from a legal or law-related document "
@@ -118,7 +125,7 @@ Answer using only the retrieved legal context above:
 
     for model in candidate_models:
         try:
-            response = client.models.generate_content(
+            response = _get_client().models.generate_content(
                 model=model,
                 contents=prompt,
             )

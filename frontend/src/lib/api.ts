@@ -87,6 +87,23 @@ function errorFromBody(status: number, body: unknown): ApiError {
   return new ApiError(`Request failed (${status}).`, { status });
 }
 
+export const BYOK_STORAGE_KEY = "byok_gemini_api_key";
+
+export function getByokGeminiKey(): string {
+  if (typeof window === "undefined") return "";
+  return (localStorage.getItem(BYOK_STORAGE_KEY) || "").trim();
+}
+
+export function setByokGeminiKey(key: string): void {
+  if (typeof window === "undefined") return;
+  const trimmed = key.trim();
+  if (trimmed) {
+    localStorage.setItem(BYOK_STORAGE_KEY, trimmed);
+  } else {
+    localStorage.removeItem(BYOK_STORAGE_KEY);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const base = getApiBase();
   const options: RequestInit = { ...(init || {}) };
@@ -98,6 +115,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       options.headers = {
         ...(options.headers || {}),
         Authorization: `Bearer ${session.access_token}`,
+      };
+    }
+    const byokKey = getByokGeminiKey();
+    if (byokKey) {
+      options.headers = {
+        ...(options.headers || {}),
+        "X-Gemini-Api-Key": byokKey,
       };
     }
   } catch (err) {
@@ -361,6 +385,10 @@ export function ingestDocument(
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.access_token) {
         xhr.setRequestHeader("Authorization", `Bearer ${session.access_token}`);
+      }
+      const byokKey = getByokGeminiKey();
+      if (byokKey) {
+        xhr.setRequestHeader("X-Gemini-Api-Key", byokKey);
       }
     } catch (err) {
       console.warn("Could not retrieve session token for upload:", err);

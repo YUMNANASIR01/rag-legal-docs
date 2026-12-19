@@ -18,7 +18,7 @@ import logging
 from google import genai
 from google.genai import types
 import rich
-from config import GEMINI_API_KEY, EMBED_MODEL, EMBED_DIM, EMBED_PROVIDER
+from config import GEMINI_API_KEY, EMBED_MODEL, EMBED_DIM, EMBED_PROVIDER, get_active_gemini_key
 
 # Mute noisy internal HTTP logs so terminal stays 100% clean
 for log_name in ["httpx", "httpx2", "httpcore", "google", "urllib3"]:
@@ -26,8 +26,15 @@ for log_name in ["httpx", "httpx2", "httpcore", "google", "urllib3"]:
 
 logger = logging.getLogger(__name__)
 
-# Gemini client banate hain
+# Default Gemini client
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+
+
+def _get_client():
+    active_key = get_active_gemini_key()
+    if active_key and active_key != GEMINI_API_KEY:
+        return genai.Client(api_key=active_key)
+    return client
 
 # Local model cache taake baar baar load na ho
 # Is condition se application local FastEmbed mode mein kaam kar sakti hai.
@@ -136,7 +143,7 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", batch_s
         batch = texts[i : i + batch_size]
 
         try:
-            response = client.models.embed_content(
+            response = _get_client().models.embed_content(
                 model=EMBED_MODEL,
                 contents=batch,
                 config=types.EmbedContentConfig(

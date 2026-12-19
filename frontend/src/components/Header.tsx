@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Menu, X, LogOut, User as UserIcon, LogIn } from "lucide-react";
 import Logo from "./Logo";
 import BackendStatus from "./BackendStatus";
+import ByokKeyButton from "./ByokKeyButton";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 
@@ -89,6 +90,7 @@ export default function Header() {
 
           <span className="mx-2 h-5 w-px bg-white/20" />
           <BackendStatus className="text-white/80" />
+          <ByokKeyButton />
 
           {/* Auth Controls */}
           <span className="mx-2 h-5 w-px bg-white/20" />

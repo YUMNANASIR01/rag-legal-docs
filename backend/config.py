@@ -1,6 +1,14 @@
 # backend\config.py
 import os
+from contextvars import ContextVar
 from dotenv import load_dotenv
+
+# Per-request BYOK Gemini API key (falls back to default GEMINI_API_KEY when empty)
+byok_gemini_key_var: ContextVar[str] = ContextVar("byok_gemini_key", default="")
+
+
+def get_active_gemini_key() -> str:
+    return byok_gemini_key_var.get().strip() or GEMINI_API_KEY
 
 # Environment variables load karein (override=True ensures .env takes precedence over system variables).
 load_dotenv(override=True)

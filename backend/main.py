@@ -119,6 +119,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def byok_gemini_key_middleware(request, call_next):
+    from config import byok_gemini_key_var
+    key = request.headers.get("x-gemini-api-key", "").strip()
+    token = byok_gemini_key_var.set(key)
+    try:
+        return await call_next(request)
+    finally:
+        byok_gemini_key_var.reset(token)
+
 # Upload directory
 UPLOAD_DIR = Path("uploads/legal_files")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
