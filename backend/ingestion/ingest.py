@@ -61,6 +61,8 @@ def ingest_document(
     if extension in PDF_EXTENSIONS:
         # /ingestion/pdf_loader.py
         pages = extract_native_pages(file_path)
+        if len(pages) < 2 or len(pages) > 5:
+            raise ValueError(f"PDF must have between 2 and 5 pages (uploaded PDF has {len(pages)} pages).")
         needs_ocr = [
             p["page"] for p in pages
             if len(p["native_text"].strip()) < MIN_TEXT_CHARS_PER_PAGE
