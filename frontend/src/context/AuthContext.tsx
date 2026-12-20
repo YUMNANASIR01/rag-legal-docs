@@ -254,6 +254,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(res.data.session);
       setUser(res.data.user);
       await fetchProfileAndRBAC(res.data.user.id, res.data.user);
+      // Record real login event in backend login_logs table
+      try {
+        const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+        await fetch(`${base}/api/auth/login-event`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${res.data.session.access_token}`,
+          },
+          body: JSON.stringify({
+            email: res.data.user.email || email.trim(),
+            login_status: "success",
+            authentication_method: "email",
+            two_factor_status: "pending",
+            device: typeof navigator !== "undefined" ? navigator.platform : "Web",
+            browser: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 60) : "Browser",
+          }),
+        });
+      } catch (e) {
+        console.warn("Could not record login event:", e);
+      }
     }
     return { data: res.data, error: res.error };
   };
@@ -288,6 +309,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    try {
+      if (session?.access_token) {
+        const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+        await fetch(`${base}/api/auth/logout-event`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+      }
+    } catch {
+      /* ignore logout log errors */
+    }
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("2fa_verified");
+    }
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);

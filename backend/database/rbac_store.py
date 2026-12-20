@@ -359,10 +359,6 @@ def update_permissions_for_role(role_id: str, permissions_list: List[Dict[str, A
             e = 1 if p.get("can_edit") else 0
             d = 1 if p.get("can_delete") else 0
 
-            # Permanent restriction for admin role: delete cannot be granted
-            if role["role_name"] == "admin" and d == 1:
-                d = 0  # Permanent security enforcement
-
             conn.execute(
                 """
                 INSERT INTO permissions (id, role_id, module_name, can_view, can_insert, can_edit, can_delete, created_at, updated_at)

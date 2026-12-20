@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
-      <body suppressHydrationWarning className="min-h-screen font-sans">
+      <body suppressHydrationWarning className="min-h-screen overflow-x-hidden font-sans">
         {/* Universal Arch Clip Path */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
           <defs>

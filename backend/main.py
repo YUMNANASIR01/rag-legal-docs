@@ -1,5 +1,6 @@
 # backend/main.py
 
+import os
 import uuid
 import shutil
 import logging
@@ -14,6 +15,7 @@ from fastapi import (
     HTTPException,
     Depends,
     Header,
+    Request,
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
@@ -90,8 +92,141 @@ from database.knowledge_base_store import (
     delete_knowledge_base as remove_user_kb,
     init_db,
 )
+# ----------------------------------------------------------------------------
+# Helper: Extract JWT from request (mirrors admin_rbac pattern)
+# ----------------------------------------------------------------------------
+def _extract_jwt(request: Request) -> Optional[str]:
+    auth = request.headers.get("authorization") or request.headers.get("Authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return None
+
+
+def _sb_headers(user_jwt: Optional[str] = None) -> dict:
+    service_role_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    has_service_role = bool(service_role_key)
+    bearer = service_role_key if has_service_role else (user_jwt or service_role_key)
+    return {
+        "apikey": service_role_key if has_service_role else SUPABASE_ANON_KEY,
+        "Authorization": f"Bearer {bearer}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+
+
+# ----------------------------------------------------------------------------
+# Audit Log helpers (sync for sync endpoints, async for async endpoints)
+# ----------------------------------------------------------------------------
+def _insert_audit_log(
+    http_request: Request,
+    user: AuthenticatedUser,
+    action: str,
+    module: str,
+    record_id: Optional[str] = None,
+    old_values: Optional[dict] = None,
+    new_values: Optional[dict] = None,
+) -> None:
+    """Insert one audit log row into Supabase (synchronous)."""
+    jwt_token = _extract_jwt(http_request)
+    headers = _sb_headers(jwt_token)
+    payload = {
+        "performed_by": user.id,
+        "user_name": user.user_name or "",
+        "user_email": user.email or "",
+        "action": action,
+        "module": module,
+        "record_id": record_id,
+        "old_values": old_values if old_values else None,
+        "new_values": new_values if new_values else None,
+        "ip_address": http_request.client.host if http_request.client else "",
+        "status": "success",
+    }
+    payload = {k: v for k, v in payload.items() if v is not None}
+    try:
+        with httpx.Client(timeout=15) as client:
+            resp = client.post(
+                f"{SUPABASE_URL}/rest/v1/audit_logs",
+                headers=headers,
+                json=payload,
+            )
+            if resp.status_code >= 400:
+                logger.warning(f"Audit log insert warning ({resp.status_code}): {resp.text}")
+            rev_resp = client.post(
+                f"{SUPABASE_URL}/rest/v1/revisions",
+                headers=headers,
+                json={
+                    "module": module,
+                    "record_id": str(record_id or user.id),
+                    "user_id": user.id,
+                    "modified_by": user.email or user.user_name or user.id,
+                    "action": action,
+                    "previous_snapshot": old_values or {},
+                    "new_snapshot": new_values or {},
+                    "change_description": f"{action} in {module}",
+                },
+            )
+            if rev_resp.status_code >= 400:
+                logger.warning(f"Revision insert warning ({rev_resp.status_code}): {rev_resp.text}")
+    except Exception as e:
+        logger.warning(f"Audit log insert exception: {e}")
+
+
+async def _insert_audit_log_async(
+    http_request: Request,
+    user: AuthenticatedUser,
+    action: str,
+    module: str,
+    record_id: Optional[str] = None,
+    old_values: Optional[dict] = None,
+    new_values: Optional[dict] = None,
+) -> None:
+    """Insert one audit log row into Supabase (asynchronous)."""
+    jwt_token = _extract_jwt(http_request)
+    headers = _sb_headers(jwt_token)
+    payload = {
+        "performed_by": user.id,
+        "user_name": user.user_name or "",
+        "user_email": user.email or "",
+        "action": action,
+        "module": module,
+        "record_id": record_id,
+        "old_values": old_values if old_values else None,
+        "new_values": new_values if new_values else None,
+        "ip_address": http_request.client.host if http_request.client else "",
+        "status": "success",
+    }
+    payload = {k: v for k, v in payload.items() if v is not None}
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            resp = await client.post(
+                f"{SUPABASE_URL}/rest/v1/audit_logs",
+                headers=headers,
+                json=payload,
+            )
+            if resp.status_code >= 400:
+                logger.warning(f"Audit log insert warning ({resp.status_code}): {resp.text}")
+            rev_resp = await client.post(
+                f"{SUPABASE_URL}/rest/v1/revisions",
+                headers=headers,
+                json={
+                    "module": module,
+                    "record_id": str(record_id or user.id),
+                    "user_id": user.id,
+                    "modified_by": user.email or user.user_name or user.id,
+                    "action": action,
+                    "previous_snapshot": old_values or {},
+                    "new_snapshot": new_values or {},
+                    "change_description": f"{action} in {module}",
+                },
+            )
+            if rev_resp.status_code >= 400:
+                logger.warning(f"Revision insert warning ({rev_resp.status_code}): {rev_resp.text}")
+    except Exception as e:
+        logger.warning(f"Audit log insert exception: {e}")
 from retrieval.search import retrieve_legal_chunks
 from services.legal_llm import generate_legal_answer
+from routers.admin_rbac import router as admin_rbac_router
+from routers.ai_providers import router as ai_providers_router
 
 # Logging setup
 logging.basicConfig(level=logging.INFO)
@@ -129,6 +264,10 @@ async def byok_gemini_key_middleware(request, call_next):
         return await call_next(request)
     finally:
         byok_gemini_key_var.reset(token)
+
+
+app.include_router(admin_rbac_router)
+app.include_router(ai_providers_router)
 
 # Upload directory
 UPLOAD_DIR = Path("uploads/legal_files")
@@ -185,6 +324,7 @@ def health():
 @app.post("/knowledge-bases", response_model=KnowledgeBaseItem)
 def create_kb_endpoint(
     request: KnowledgeBaseCreateRequest,
+    http_request: Request,
     current_user: AuthenticatedUser = Depends(require_permission("Knowledge Base", "insert")),
 ):
     """
@@ -201,6 +341,16 @@ def create_kb_endpoint(
 
         # Ensure the user's dedicated Qdrant collection exists
         ensure_collection(kb["collection_name"])
+
+        # Record audit log
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Created Knowledge Base",
+            module="Knowledge Base",
+            record_id=kb["id"],
+            new_values={"name": kb["name"], "description": kb.get("description", "")},
+        )
 
         # Fetch chunk and document counts
         chunks_cnt = count_collection_chunks(kb["collection_name"])
@@ -319,6 +469,7 @@ def get_single_kb_endpoint(
 @app.delete("/knowledge-bases/{kb_id_or_name}")
 def delete_kb_endpoint(
     kb_id_or_name: str,
+    http_request: Request,
     current_user: AuthenticatedUser = Depends(require_permission("Knowledge Base", "delete")),
 ):
     """
@@ -361,6 +512,16 @@ def delete_kb_endpoint(
         # Remove from SQLite database
         remove_user_kb(kb_id, current_user.id)
 
+        # Record audit log
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Deleted Knowledge Base",
+            module="Knowledge Base",
+            record_id=kb_id,
+            old_values={"name": kb_name, "collection_name": col_name},
+        )
+
         return {
             "status": "deleted",
             "knowledge_base": kb_name,
@@ -378,6 +539,7 @@ def delete_kb_endpoint(
 @app.post("/knowledge-bases/{kb_id}/upload", response_model=IngestResponse)
 async def upload_to_kb_endpoint(
     kb_id: str,
+    http_request: Request,
     file: UploadFile = File(...),
     country: str = Form(""),
     province: str = Form(""),
@@ -456,6 +618,21 @@ async def upload_to_kb_endpoint(
         total_chunks = count_collection_chunks(kb["collection_name"])
         update_knowledge_base_counts(kb["id"], len(docs), total_chunks)
 
+        # Record audit log
+        await _insert_audit_log_async(
+            http_request=http_request,
+            user=current_user,
+            action="Uploaded Document",
+            module="Knowledge Base",
+            record_id=document_id,
+            new_values={
+                "knowledge_base_id": kb["id"],
+                "knowledge_base_name": kb["name"],
+                "original_filename": safe_name,
+                "document_type": document_type.strip(),
+            },
+        )
+
         is_image = extension in {".png", ".jpg", ".jpeg"}
         return IngestResponse(
             status="success",
@@ -506,6 +683,7 @@ def get_kb_documents_endpoint(
 # ----------------------------------------------------
 @app.post("/ingest", response_model=IngestResponse)
 async def ingest_general_endpoint(
+    http_request: Request,
     file: UploadFile = File(...),
     country: str = Form(""),
     province: str = Form(""),
@@ -536,6 +714,7 @@ async def ingest_general_endpoint(
 
     # Resolve target knowledge base
     target_kb = None
+    created_new_kb = False
     if knowledge_base_id:
         target_kb = get_knowledge_base_by_id(knowledge_base_id)
         if not target_kb or target_kb["user_id"] != current_user.id:
@@ -554,6 +733,7 @@ async def ingest_general_endpoint(
                 name=clean_kb_name,
                 description=f"Auto-created collection for {clean_kb_name}",
             )
+            created_new_kb = True
 
     document_id = str(uuid.uuid4())
     file_path = UPLOAD_DIR / f"{document_id}_{safe_name}"
@@ -592,6 +772,32 @@ async def ingest_general_endpoint(
         )
         total_chunks = count_collection_chunks(target_kb["collection_name"])
         update_knowledge_base_counts(target_kb["id"], len(docs), total_chunks)
+
+        # Record audit log for KB creation (if auto-created)
+        if created_new_kb:
+            await _insert_audit_log_async(
+                http_request=http_request,
+                user=current_user,
+                action="Created Knowledge Base",
+                module="Knowledge Base",
+                record_id=target_kb["id"],
+                new_values={"name": target_kb["name"], "description": target_kb.get("description", "")},
+            )
+
+        # Record audit log for document upload
+        await _insert_audit_log_async(
+            http_request=http_request,
+            user=current_user,
+            action="Uploaded Document",
+            module="Knowledge Base",
+            record_id=document_id,
+            new_values={
+                "knowledge_base_id": target_kb["id"],
+                "knowledge_base_name": target_kb["name"],
+                "original_filename": safe_name,
+                "document_type": document_type.strip(),
+            },
+        )
 
         is_image = extension in {".png", ".jpg", ".jpeg"}
         return IngestResponse(
@@ -753,6 +959,7 @@ def get_documents(
 @app.delete("/documents/{document_id}")
 def remove_document(
     document_id: str,
+    http_request: Request,
     current_user: AuthenticatedUser = Depends(require_permission("Knowledge Base", "delete")),
 ):
     """
@@ -784,6 +991,19 @@ def remove_document(
     total_chunks = count_collection_chunks(col)
     update_knowledge_base_counts(
         found_in_user_kb["id"], len(remaining_docs), total_chunks
+    )
+
+    # Record audit log
+    _insert_audit_log(
+        http_request=http_request,
+        user=current_user,
+        action="Deleted Document",
+        module="Knowledge Base",
+        record_id=document_id,
+        old_values={
+            "knowledge_base_id": found_in_user_kb["id"],
+            "knowledge_base_name": found_in_user_kb["name"],
+        },
     )
 
     return {
@@ -1023,6 +1243,7 @@ def get_roles_endpoint(
 @app.post("/rbac/roles", response_model=RoleItem)
 def create_role_endpoint(
     req: RoleCreateRequest,
+    http_request: Request,
     current_user: AuthenticatedUser = Depends(require_permission("Role Management", "insert")),
 ):
     """
@@ -1032,6 +1253,14 @@ def create_role_endpoint(
     try:
         new_role = create_role(role_name=req.role_name, description=req.description, is_active=req.is_active)
         invalidate_user_rbac_cache()
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Role Created",
+            module="Role Management",
+            record_id=new_role.get("id"),
+            new_values={"role_name": new_role.get("role_name"), "is_active": new_role.get("is_active")},
+        )
         return RoleItem(**new_role)
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
@@ -1043,12 +1272,14 @@ def create_role_endpoint(
 def update_role_endpoint(
     role_id: str,
     req: RoleUpdateRequest,
+    http_request: Request,
     authorization: Optional[str] = Header(None, alias="Authorization"),
     current_user: AuthenticatedUser = Depends(require_permission("Role Management", "edit")),
 ):
     """Updates role attributes (name, description, active status)."""
     try:
         clean_tok = _clean_token(authorization)
+        old_role = get_role_by_id(role_id) or {}
         updated = update_role(
             role_id=role_id,
             role_name=req.role_name,
@@ -1057,6 +1288,15 @@ def update_role_endpoint(
             bearer_token=clean_tok,
         )
         invalidate_user_rbac_cache()
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Role Updated",
+            module="Role Management",
+            record_id=role_id,
+            old_values={"role_name": old_role.get("role_name"), "is_active": old_role.get("is_active")},
+            new_values={"role_name": updated.get("role_name"), "is_active": updated.get("is_active")},
+        )
         return RoleItem(**updated)
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
@@ -1067,6 +1307,7 @@ def update_role_endpoint(
 @app.delete("/rbac/roles/{role_id}")
 def delete_role_endpoint(
     role_id: str,
+    http_request: Request,
     authorization: Optional[str] = Header(None, alias="Authorization"),
     current_user: AuthenticatedUser = Depends(require_permission("Role Management", "delete")),
 ):
@@ -1076,8 +1317,17 @@ def delete_role_endpoint(
     """
     try:
         clean_tok = _clean_token(authorization)
+        old_role = get_role_by_id(role_id) or {}
         delete_role(role_id, bearer_token=clean_tok)
         invalidate_user_rbac_cache()
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Role Deleted",
+            module="Role Management",
+            record_id=role_id,
+            old_values={"role_name": old_role.get("role_name")},
+        )
         return {"status": "success", "message": "Role successfully deleted."}
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
@@ -1102,6 +1352,7 @@ def get_role_permissions_endpoint(
 def update_role_permissions_endpoint(
     role_id: str,
     req: SavePermissionsRequest,
+    http_request: Request,
     current_user: AuthenticatedUser = Depends(require_permission("Permission Matrix", "edit")),
 ):
     """
@@ -1109,11 +1360,21 @@ def update_role_permissions_endpoint(
     Enforces permanent restrictions on Admin roles.
     """
     try:
+        old_perms = get_permissions_for_role(role_id)
         updated = update_permissions_for_role(
             role_id=role_id,
             permissions_list=[p.dict() for p in req.permissions],
         )
         invalidate_user_rbac_cache()
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Permission Matrix Updated",
+            module="Role Management",
+            record_id=role_id,
+            old_values={"permissions_count": len(old_perms)},
+            new_values={"permissions": [p.dict() for p in req.permissions]},
+        )
         return [PermissionItem(**p) for p in updated]
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
@@ -1201,6 +1462,7 @@ def list_users_endpoint(
 def assign_user_role_endpoint(
     user_id: str,
     req: UserRoleAssignRequest,
+    http_request: Request,
     authorization: Optional[str] = Header(None, alias="Authorization"),
     current_user: AuthenticatedUser = Depends(require_permission("User Detail", "edit")),
 ):
@@ -1216,8 +1478,18 @@ def assign_user_role_endpoint(
 
     try:
         clean_tok = _clean_token(authorization)
+        old_role_info = get_user_role(user_id) or {}
         res = assign_user_role(user_id=user_id, role_id=req.role_id, bearer_token=clean_tok)
         invalidate_user_rbac_cache(user_id)
+        _insert_audit_log(
+            http_request=http_request,
+            user=current_user,
+            action="Role Assigned",
+            module="User Details",
+            record_id=user_id,
+            old_values={"role_id": old_role_info.get("role_id"), "role_name": old_role_info.get("role_name")},
+            new_values={"role_id": req.role_id},
+        )
         return {"status": "success", "message": "Role assigned successfully.", "assignment": res}
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))

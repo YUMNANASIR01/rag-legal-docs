@@ -14,6 +14,7 @@ import {
   FolderOpen,
   FileText,
   Layers,
+  ListFilter,
   UploadCloud,
   CheckCircle2,
   AlertTriangle,
@@ -40,7 +41,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase/client";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { api, ApiError, ingestDocument } from "@/lib/api";
+import { api, ApiError, getApiBase, ingestDocument } from "@/lib/api";
 import { getPdfPageCount } from "@/lib/pdfUtils";
 import { ALLOWED_EXTENSIONS } from "@/lib/constants";
 import type { KnowledgeBaseItem, ChunkItem, IngestResponse } from "@/lib/types";
@@ -49,7 +50,10 @@ import RoleManagementScreen from "@/components/admin/RoleManagementScreen";
 import PermissionMatrixScreen from "@/components/admin/PermissionMatrixScreen";
 import UserManagementSection from "@/components/admin/UserManagementSection";
 
-type AdminNavTab = "user-details" | "knowledge-bases" | "role-management" | "permission-matrix";
+import PermissionListPage from "./permission-list/page";
+import AdminRbacPage from "./rbac/page";
+
+type AdminNavTab = "user-details" | "knowledge-bases" | "role-management" | "permission-matrix" | "permission-list" | "logs-management";
 type UploadPhase = "idle" | "selected" | "uploading" | "processing" | "success" | "error";
 
 function fmtSize(bytes: number) {
@@ -78,6 +82,41 @@ export default function AdminDashboardPage() {
 
   // Active navigation tab (Sidebar)
   const [activeTab, setActiveTab] = useState<AdminNavTab>("user-details");
+
+  // Globally disabled modules from Permission List (synced in real time)
+  const [disabledModules, setDisabledModules] = useState<Set<string>>(new Set());
+
+  const fetchGlobalModules = useCallback(async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(`${getApiBase()}/api/admin/modules`, {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const nextDisabled = new Set<string>();
+      for (const m of data.modules || []) {
+        if (!m.is_active && m.module_key) {
+          nextDisabled.add(m.module_key);
+        }
+      }
+      setDisabledModules(nextDisabled);
+    } catch {
+      /* keep current state */
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchGlobalModules();
+    const onUpdated = () => fetchGlobalModules();
+    window.addEventListener("modules-updated", onUpdated);
+    return () => window.removeEventListener("modules-updated", onUpdated);
+  }, [fetchGlobalModules]);
+
+  const isModuleEnabled = useCallback(
+    (key: string) => !disabledModules.has(key),
+    [disabledModules]
+  );
 
   // Mobile sidebar drawer open/close
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -151,6 +190,29 @@ export default function AdminDashboardPage() {
       });
 
       if (authError) throw authError;
+
+      // Record User Details audit log + revision snapshot
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          await fetch(`${getApiBase()}/api/admin/audit-events`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({
+              action: "User Name Updated",
+              module: "User Details",
+              record_id: user.id,
+              old_values: { full_name: profile?.full_name || "" },
+              new_values: { full_name: editFullName.trim() },
+            }),
+          });
+        }
+      } catch {
+        /* non-blocking */
+      }
 
       // 3. Refresh profile state
       await refreshProfile();
@@ -614,9 +676,9 @@ export default function AdminDashboardPage() {
           )}
         >
           {/* Top of Sidebar */}
-          <div className="flex flex-col p-3.5 sm:p-4 min-h-0 overflow-hidden">
+          <div className="flex flex-1 flex-col p-3 min-h-0 overflow-y-auto">
             {/* Header in Sidebar */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-pak-900 text-brass-300 shadow-sm">
                   <Sliders size={14} />
@@ -640,14 +702,14 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Navigation Section */}
-            <div className="mt-3">
+            <div className="mt-2">
               <span className="px-2.5 text-[9.5px] font-bold uppercase tracking-wider text-muted">
                 Admin Navigation
               </span>
 
-              <nav className="mt-1.5 space-y-1">
+              <nav className="mt-2 space-y-1.5">
                 {/* 1. User Details Navigation Item */}
-                {hasPermission("User Detail", "view") && (
+                {isModuleEnabled("user_details") && hasPermission("User Detail", "view") && (
                   <button
                     type="button"
                     onClick={() => {
@@ -656,7 +718,7 @@ export default function AdminDashboardPage() {
                       setMobileSidebarOpen(false);
                     }}
                     className={cn(
-                      "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150",
+                      "group flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150",
                       activeTab === "user-details"
                         ? "bg-pak-900 text-white shadow-sm"
                         : "text-slate-700 hover:bg-slate-100 hover:text-ink"
@@ -694,7 +756,7 @@ export default function AdminDashboardPage() {
                 )}
 
                 {/* 2. Knowledge Base Navigation Item */}
-                {hasPermission("Knowledge Base", "view") && (
+                {isModuleEnabled("knowledge_base") && hasPermission("Knowledge Base", "view") && (
                   <button
                     type="button"
                     onClick={() => {
@@ -702,7 +764,7 @@ export default function AdminDashboardPage() {
                       setMobileSidebarOpen(false);
                     }}
                     className={cn(
-                      "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150",
+                      "group flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150",
                       activeTab === "knowledge-bases"
                         ? "bg-pak-900 text-white shadow-sm"
                         : "text-slate-700 hover:bg-slate-100 hover:text-ink"
@@ -745,6 +807,7 @@ export default function AdminDashboardPage() {
                 )}
 
                 {/* 3. Role Management Navigation Item */}
+                {isModuleEnabled("role_management") && (isSuperAdmin || hasPermission("Role Management", "view")) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -753,7 +816,7 @@ export default function AdminDashboardPage() {
                     setMobileSidebarOpen(false);
                   }}
                   className={cn(
-                    "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150",
+                    "group flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150",
                     activeTab === "role-management"
                       ? "bg-pak-900 text-white shadow-sm"
                       : "text-slate-700 hover:bg-slate-100 hover:text-ink"
@@ -788,8 +851,10 @@ export default function AdminDashboardPage() {
                     )}
                   />
                 </button>
+                )}
 
                 {/* 4. Permission Matrix Navigation Item */}
+                {isModuleEnabled("permission_matrix") && (isSuperAdmin || hasPermission("Permission Matrix", "view")) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -798,7 +863,7 @@ export default function AdminDashboardPage() {
                     setMobileSidebarOpen(false);
                   }}
                   className={cn(
-                    "group flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150",
+                    "group flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150",
                     activeTab === "permission-matrix"
                       ? "bg-pak-900 text-white shadow-sm"
                       : "text-slate-700 hover:bg-slate-100 hover:text-ink"
@@ -833,16 +898,103 @@ export default function AdminDashboardPage() {
                     )}
                   />
                 </button>
+                )}
+
+                {/* 5. Permission List (Super Admin Only - Same Page Tab) */}
+                {isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("permission-list");
+                    setSelectedKb(null);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-medium transition-all",
+                    activeTab === "permission-list"
+                      ? "bg-ink text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-ink"
+                  )}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ListFilter
+                      size={16}
+                      className={activeTab === "permission-list" ? "text-brass-300" : "text-indigo-600"}
+                    />
+                    <div className="text-left">
+                      <span className="block leading-tight">Permission List</span>
+                      <span
+                        className={cn(
+                          "block text-[10px] font-normal",
+                          activeTab === "permission-list" ? "text-slate-300" : "text-muted"
+                        )}
+                      >
+                        Enable / Disable modules
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    size={13}
+                    className={cn(
+                      "transition-transform",
+                      activeTab === "permission-list" ? "text-brass-300 rotate-90" : "text-slate-400"
+                    )}
+                  />
+                </button>
+                )}
+
+                {/* 6. Logs Management (Super Admin Only - Same Page Tab) */}
+                {isSuperAdmin && (isModuleEnabled("login_logs") || isModuleEnabled("audit_logs")) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("logs-management");
+                    setSelectedKb(null);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-medium transition-all",
+                    activeTab === "logs-management"
+                      ? "bg-ink text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-ink"
+                  )}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText
+                      size={16}
+                      className={activeTab === "logs-management" ? "text-brass-300" : "text-indigo-600"}
+                    />
+                    <div className="text-left">
+                      <span className="block leading-tight">Logs Management</span>
+                      <span
+                        className={cn(
+                          "block text-[10px] font-normal",
+                          activeTab === "logs-management" ? "text-slate-300" : "text-muted"
+                        )}
+                      >
+                        Login logs &amp; security audit
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    size={13}
+                    className={cn(
+                      "transition-transform",
+                      activeTab === "logs-management" ? "text-brass-300 rotate-90" : "text-slate-400"
+                    )}
+                  />
+                </button>
+                )}
               </nav>
             </div>
 
             {/* Quick Workspace Shortcuts */}
-            <div className="mt-4 border-t border-slate-100 pt-2.5">
+            <div className="mt-4 border-t border-slate-100 pt-3">
               <span className="px-2.5 text-[9.5px] font-bold uppercase tracking-wider text-muted">
                 Quick Shortcuts
               </span>
 
-              <div className="mt-1 space-y-0.5">
+              <div className="mt-1.5 space-y-1">
                 <Link
                   href="/ask"
                   className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-ink transition-colors"
@@ -955,14 +1107,27 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setIsEditProfileOpen(true)}
-                        className="btn-primary !px-3.5 !py-1.5 !text-xs font-semibold"
-                      >
-                        <Edit3 size={13} />
-                        <span>Update Profile</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await refreshProfile();
+                            showToast("success", "Profile details refreshed.");
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          <RefreshCw size={13} />
+                          <span>Refresh</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditProfileOpen(true)}
+                          className="btn-primary !px-3.5 !py-1.5 !text-xs font-semibold"
+                        >
+                          <Edit3 size={13} />
+                          <span>Update Profile</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* User Details Grid */}
@@ -1724,7 +1889,7 @@ export default function AdminDashboardPage() {
               {/* ============================================================ */}
               {/* SCREEN 3: ROLE MANAGEMENT SCREEN                             */}
               {/* ============================================================ */}
-              {activeTab === "role-management" && (
+              {activeTab === "role-management" && isModuleEnabled("role_management") && (isSuperAdmin || hasPermission("Role Management", "view")) && (
                 <RoleManagementScreen
                   showToast={showToast}
                   canInsert={isSuperAdmin || hasPermission("Role Management", "insert")}
@@ -1736,12 +1901,17 @@ export default function AdminDashboardPage() {
               {/* ============================================================ */}
               {/* SCREEN 4: PERMISSION MATRIX SCREEN                           */}
               {/* ============================================================ */}
-              {activeTab === "permission-matrix" && (
+              {activeTab === "permission-matrix" && isModuleEnabled("permission_matrix") && (isSuperAdmin || hasPermission("Permission Matrix", "view")) && (
                 <PermissionMatrixScreen
                   showToast={showToast}
                   canEdit={isSuperAdmin || hasPermission("Permission Matrix", "edit")}
+                  disabledModules={disabledModules}
                 />
               )}
+
+              {activeTab === "permission-list" && isSuperAdmin && <PermissionListPage />}
+
+              {activeTab === "logs-management" && isSuperAdmin && (isModuleEnabled("login_logs") || isModuleEnabled("audit_logs")) && <AdminRbacPage />}
             </div>
           </div>
         </main>

@@ -20,7 +20,15 @@ import { cn } from "@/lib/utils";
 interface PermissionMatrixScreenProps {
   showToast: (type: "success" | "error", message: string) => void;
   canEdit: boolean;
+  disabledModules?: Set<string>;
 }
+
+const MODULE_KEY_MAP: Record<ModuleName, string> = {
+  "User Detail": "user_details",
+  "Knowledge Base": "knowledge_base",
+  "Role Management": "role_management",
+  "Permission Matrix": "permission_matrix",
+};
 
 const MODULES: ModuleName[] = [
   "User Detail",
@@ -46,7 +54,11 @@ const INITIAL_EMPTY_MATRIX: PermissionMatrixMap = {
 export default function PermissionMatrixScreen({
   showToast,
   canEdit,
+  disabledModules,
 }: PermissionMatrixScreenProps) {
+  const visibleModules = MODULES.filter(
+    (m) => !disabledModules?.has(MODULE_KEY_MAP[m])
+  );
   const [activeRoles, setActiveRoles] = useState<Role[]>([]);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [permissions, setPermissions] = useState<PermissionMatrixMap>(INITIAL_EMPTY_MATRIX);
@@ -138,29 +150,9 @@ export default function PermissionMatrixScreen({
       return;
     }
 
-    // Admin permanent restrictions: Admin CANNOT DELETE anything. View, Insert, Edit are fully allowed!
-    if (selectedRole.role_name === "admin") {
-      if (action === "delete") {
-        showToast("error", "Security Policy: Admin accounts are permanently restricted from Delete operations.");
-        return;
-      }
-      if (moduleName === "Permission Matrix") {
-        showToast("error", "Security Policy: Admin accounts cannot manage the Permission Matrix.");
-        return;
-      }
-    }
+    // Admin permissions are fully configurable by Super Admin (Allowed or Denied)
 
-    // User permanent restrictions: Knowledge Base Edit/Delete, Role Management, and Permission Matrix
-    if (selectedRole.role_name === "user") {
-      if (
-        (moduleName === "Knowledge Base" && (action === "edit" || action === "delete")) ||
-        moduleName === "Role Management" ||
-        moduleName === "Permission Matrix"
-      ) {
-        showToast("error", `Security Policy: Standard users are permanently locked from ${action} on ${moduleName}.`);
-        return;
-      }
-    }
+    // Both admin and user permissions are configurable by Super Admin
 
     setPermissions((prev) => {
       const currentVal = prev[moduleName][action];
@@ -365,7 +357,7 @@ export default function PermissionMatrixScreen({
                   </td>
                 </tr>
               ) : (
-                MODULES.map((moduleName) => {
+                visibleModules.map((moduleName) => {
                   return (
                     <tr key={moduleName} className="hover:bg-slate-50/70 transition-colors">
                       {/* Module Column */}
@@ -380,26 +372,8 @@ export default function PermissionMatrixScreen({
                       {ACTIONS.map((action) => {
                         const isChecked = permissions[moduleName][action];
                         const isSuperAdminRole = selectedRole?.role_name === "super_admin";
-                        const isAdminRole = selectedRole?.role_name === "admin";
-                        const isUserRole = selectedRole?.role_name === "user";
-                        
-                        // Admin permanent restriction: Admin CANNOT delete anything, cannot touch Permission Matrix
-                        const isAdminDeleteRestricted = isAdminRole && action === "delete";
-                        const isAdminMatrixRestricted = isAdminRole && moduleName === "Permission Matrix";
 
-                        // User permanent restrictions: KB edit/delete, Role Management, and Permission Matrix
-                        const isUserRestricted =
-                          isUserRole &&
-                          ((moduleName === "Knowledge Base" && (action === "edit" || action === "delete")) ||
-                            moduleName === "Role Management" ||
-                            moduleName === "Permission Matrix");
-
-                        const isLocked =
-                          !canEdit ||
-                          isSuperAdminRole ||
-                          isAdminDeleteRestricted ||
-                          isAdminMatrixRestricted ||
-                          isUserRestricted;
+                        const isLocked = !canEdit || isSuperAdminRole;
 
                         return (
                           <td key={action} className="px-4 py-3.5 text-center">
@@ -410,12 +384,6 @@ export default function PermissionMatrixScreen({
                               title={
                                 isSuperAdminRole
                                   ? "Super Admin permissions are fixed to Full Access."
-                                  : isAdminDeleteRestricted
-                                  ? "Admin is permanently restricted from Delete operations."
-                                  : isAdminMatrixRestricted
-                                  ? "Admin cannot manage Permission Matrix."
-                                  : isUserRestricted
-                                  ? `Standard user is permanently locked from ${action} on ${moduleName}.`
                                   : !canEdit
                                   ? "Only Super Admin can edit permissions."
                                   : `${isChecked ? "Revoke" : "Grant"} ${action} on ${moduleName}`

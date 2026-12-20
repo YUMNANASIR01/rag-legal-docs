@@ -5,8 +5,18 @@ import { KeyRound, X } from "lucide-react";
 import { getByokGeminiKey, setByokGeminiKey } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+const PROVIDERS = {
+  gemini: { label: "Google Gemini", models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"] },
+  openai: { label: "OpenAI", models: ["gpt-4.1", "gpt-4.1-mini", "gpt-4o-mini"] },
+  deepseek: { label: "DeepSeek", models: ["deepseek-chat", "deepseek-reasoner"] },
+} as const;
+
+type ProviderKey = keyof typeof PROVIDERS;
+
 export default function ByokKeyButton() {
   const [open, setOpen] = useState(false);
+  const [provider, setProvider] = useState<ProviderKey>("gemini");
+  const [model, setModel] = useState<string>(PROVIDERS.gemini.models[0]);
   const [key, setKey] = useState("");
   const [hasKey, setHasKey] = useState(false);
 
@@ -14,11 +24,27 @@ export default function ByokKeyButton() {
     const saved = getByokGeminiKey();
     setKey(saved);
     setHasKey(Boolean(saved));
+    if (typeof window !== "undefined") {
+      const sp = (localStorage.getItem("byok_ai_provider") || "gemini") as ProviderKey;
+      if (sp in PROVIDERS) {
+        setProvider(sp);
+        setModel(localStorage.getItem("byok_ai_model") || PROVIDERS[sp].models[0]);
+      }
+    }
   }, []);
+
+  const handleProviderChange = (next: ProviderKey) => {
+    setProvider(next);
+    setModel(PROVIDERS[next].models[0]);
+  };
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     setByokGeminiKey(key);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("byok_ai_provider", provider);
+      localStorage.setItem("byok_ai_model", model);
+    }
     setHasKey(Boolean(key.trim()));
     setOpen(false);
   };
@@ -26,6 +52,10 @@ export default function ByokKeyButton() {
   const clear = () => {
     setKey("");
     setByokGeminiKey("");
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("byok_ai_provider");
+      localStorage.removeItem("byok_ai_model");
+    }
     setHasKey(false);
     setOpen(false);
   };
@@ -35,7 +65,7 @@ export default function ByokKeyButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title={hasKey ? "Using your own Gemini API key (BYOK)" : "Using default Gemini API key (click to set your own)"}
+        title={hasKey ? `BYOK Active (${PROVIDERS[provider].label})` : "Use default server key or set your own"}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors",
           hasKey
@@ -48,9 +78,9 @@ export default function ByokKeyButton() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-pak-900/15 bg-white p-4 text-pak-900 shadow-xl">
+        <div className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-pak-900/15 bg-white p-4 text-pak-900 shadow-xl">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-pak-900">Gemini API Key (BYOK)</h3>
+            <h3 className="text-sm font-semibold text-pak-900">AI Provider Key (BYOK)</h3>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -61,14 +91,36 @@ export default function ByokKeyButton() {
             </button>
           </div>
           <p className="mt-1 text-xs text-muted">
-            Optional: Enter your own Gemini API key. Leave empty to use the default server key.
+            Select Gemini, OpenAI, or DeepSeek and enter your own API key. Leave empty to use the default server key.
           </p>
           <form onSubmit={save} className="mt-3 space-y-2.5">
+            <select
+              value={provider}
+              onChange={(e) => handleProviderChange(e.target.value as ProviderKey)}
+              className="field !py-1.5 !text-xs"
+            >
+              {Object.entries(PROVIDERS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              className="field !py-1.5 !text-xs"
+            >
+              {PROVIDERS[provider].models.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
             <input
               type="password"
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              placeholder="Paste your Gemini API key..."
+              placeholder={`Paste your ${PROVIDERS[provider].label} API key...`}
               className="field !py-1.5 !text-xs"
             />
             <div className="flex items-center justify-end gap-2">

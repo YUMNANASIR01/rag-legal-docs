@@ -31,7 +31,7 @@ function LoginForm() {
   // If already authenticated, redirect immediately
   useEffect(() => {
     if (!authLoading && user) {
-      router.replace(redirectPath);
+      router.replace(`/2fa?redirect=${encodeURIComponent(redirectPath)}`);
     }
   }, [user, authLoading, router, redirectPath]);
 
@@ -96,7 +96,7 @@ function LoginForm() {
         return;
       }
 
-      router.replace(redirectPath);
+      router.replace(`/2fa?redirect=${encodeURIComponent(redirectPath)}`);
     } catch (err: any) {
       setError({
         title: "Unexpected Error",
