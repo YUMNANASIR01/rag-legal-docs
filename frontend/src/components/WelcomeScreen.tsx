@@ -27,17 +27,19 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
   const loginUrl = `/login?redirect=${encodeURIComponent(redirectPath)}`;
   const signupUrl = `/signup?redirect=${encodeURIComponent(redirectPath)}`;
 
-  // Lock body scroll completely so there is zero page scrolling
+  // Lock body scroll on desktop only so mobile users can scroll freely
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (window.innerWidth >= 1024) {
+      document.body.style.overflow = "hidden";
+    }
     return () => {
       document.body.style.overflow = originalOverflow;
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex h-screen w-screen flex-col justify-between overflow-hidden bg-pak-950 text-white select-none">
+    <div className="relative z-50 flex min-h-screen w-full flex-col justify-between overflow-x-hidden overflow-y-auto bg-pak-950 text-white select-none lg:fixed lg:inset-0 lg:h-screen lg:w-screen lg:overflow-hidden">
       {/* Background Decorative Gold Pattern & Ambient Radial Glows */}
       <div 
         className="pointer-events-none absolute inset-0 opacity-[0.14]"
@@ -55,30 +57,30 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brass-400/40 to-transparent" />
 
       {/* ================= TOP BRAND HEADER ================= */}
-      <header className="relative z-10 flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-6 sm:px-10 lg:px-14 backdrop-blur-sm bg-pak-950/60">
-        <div className="flex items-center gap-3">
-          <Logo size={36} />
-          <div className="leading-tight">
-            <span className="block font-display text-base tracking-wide text-white">
+      <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4 sm:px-10 lg:px-14 backdrop-blur-sm bg-pak-950/60">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <Logo size={34} />
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-sm sm:text-base tracking-wide text-white">
               Legal Assistant
             </span>
-            <span className="block text-[10px] font-semibold tracking-widest text-brass-300 uppercase">
+            <span className="hidden sm:block text-[10px] font-semibold tracking-widest text-brass-300 uppercase">
               Universal Document Intelligence
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Link
             href={loginUrl}
-            className="flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
           >
             <LogIn size={14} />
             <span>Sign In</span>
           </Link>
           <Link
             href={signupUrl}
-            className="flex items-center gap-1.5 rounded-lg bg-brass-300 px-4 py-1.5 text-xs font-semibold text-pak-950 transition-all hover:bg-brass-200 active:scale-95 shadow-xs"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-brass-300 px-3 sm:px-4 py-1.5 text-xs font-semibold text-pak-950 transition-all hover:bg-brass-200 active:scale-95 shadow-xs"
           >
             <UserPlus size={14} />
             <span>Create Account</span>
@@ -87,7 +89,7 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
       </header>
 
       {/* ================= MAIN HERO (2-COLUMN FITTED GRID) ================= */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 sm:px-10 lg:px-12">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-6 sm:px-10 sm:py-4 lg:px-12 lg:py-2">
         <div className="grid w-full items-center gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
           
           {/* Left Column: Welcome Text & Primary Actions */}
@@ -118,10 +120,10 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
             </p>
 
             {/* Large Call-to-Action Buttons */}
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
               <Link 
                 href={loginUrl}
-                className="btn-gilt !px-7 !py-2.5 !text-sm flex items-center gap-2 font-bold shadow-lift hover:brightness-105 active:scale-95"
+                className="btn-gilt !px-7 !py-2.5 !text-sm flex w-full sm:w-auto items-center justify-center gap-2 font-bold shadow-lift hover:brightness-105 active:scale-95"
               >
                 <LogIn size={16} />
                 <span>Log In to Workspace</span>
@@ -130,7 +132,7 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
 
               <Link 
                 href={signupUrl}
-                className="btn-ghost-dark !px-6 !py-2.5 !text-sm flex items-center gap-2 font-semibold hover:bg-white/15 active:scale-95"
+                className="btn-ghost-dark !px-6 !py-2.5 !text-sm flex w-full sm:w-auto items-center justify-center gap-2 font-semibold hover:bg-white/15 active:scale-95"
               >
                 <UserPlus size={16} className="text-brass-300" />
                 <span>Create Free Account</span>
@@ -138,7 +140,7 @@ export default function WelcomeScreen({ redirectPath = "/" }: WelcomeScreenProps
             </div>
 
             {/* 3 Core Value Props Mini-Grid */}
-            <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-white/10 pt-4">
               <div className="flex items-start gap-2">
                 <BookOpenCheck size={16} className="mt-0.5 shrink-0 text-brass-300" />
                 <div>

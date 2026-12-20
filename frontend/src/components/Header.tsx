@@ -40,12 +40,12 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 h-16 box-border border-b border-brass-400/40 bg-pak-900 text-white">
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <Logo size={38} />
-          <span className="leading-tight">
-            <span className="block font-display text-[17px]">Legal Assistant</span>
-            <span className="block text-[11px] font-semibold tracking-wider text-brass-300 uppercase">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-5">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3" onClick={() => setOpen(false)}>
+          <Logo size={34} />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-[15px] sm:text-[17px]">Legal Assistant</span>
+            <span className="hidden sm:block text-[11px] font-semibold tracking-wider text-brass-300 uppercase">
               Universal Intelligence
             </span>
           </span>
@@ -184,8 +184,8 @@ export default function Header() {
               user ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 px-3 text-sm font-medium text-brass-200">
-                    <UserIcon size={16} />
-                    <span>{displayName} ({user.email})</span>
+                    <UserIcon size={16} className="shrink-0" />
+                    <span className="min-w-0 break-all">{displayName} ({user.email})</span>
                   </div>
                   <button
                     type="button"

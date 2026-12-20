@@ -79,7 +79,7 @@ export default function UserDirectoryPage() {
 
   return (
     <ProtectedRoute>
-      <div className="mx-auto max-w-5xl px-5 py-10">
+      <div className="mx-auto max-w-5xl px-3 sm:px-5 py-6 sm:py-10">
         <header className="mb-6 flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
             <Users size={20} />
